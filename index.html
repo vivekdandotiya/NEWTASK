@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Learning Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="min-h-screen transition-colors duration-300" data-theme="dark">
+        <!-- Navigation -->
+        <nav class="sticky top-0 z-40 backdrop-blur-xl border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-gray-200 to-gray-400 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C6.5 6.253 2 10.423 2 15.5 2 20.577 6.5 24 12 24s10-3.423 10-8.5c0-5.077-4.5-9.247-10-9.247z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">Learning Tracker</h1>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <button id="themeToggle" class="p-2.5 rounded-lg hover:bg-white/10 transition-colors" title="Toggle theme">
+                            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 18a6 6 0 100-12 6 6 0 000 12zM12 2v4m0 12v4m10-10h-4M4 12H0m15.364 6.364l-2.828-2.828m-9.072 0l-2.828 2.828M4.636 4.636L7.464 7.464m9.072 0l2.828-2.828"></path>
+                            </svg>
+                        </button>
+                        <button id="settingsBtn" class="p-2.5 rounded-lg hover:bg-white/10 transition-colors" title="Settings">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Layout -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Sidebar - Calendar & Quick Stats -->
+                <div class="lg:col-span-1">
+                    <!-- Calendar Card -->
+                    <div class="glassmorphism rounded-2xl p-6 sticky top-24 space-y-6">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-semibold uppercase tracking-wider opacity-70">Calendar</h3>
+                                <div class="flex gap-2">
+                                    <button id="prevMonth" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                        </svg>
+                                    </button>
+                                    <button id="nextMonth" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="monthYear" class="text-lg font-bold"></p>
+                        </div>
+
+                        <!-- Calendar Grid -->
+                        <div id="calendar" class="space-y-3"></div>
+
+                        <!-- Quick Stats -->
+                        <div class="pt-4 border-t border-white/10 space-y-3">
+                            <div class="stat-box">
+                                <div class="text-xs uppercase tracking-wider opacity-60">Current Streak</div>
+                                <div class="text-2xl font-bold text-emerald-400"><span id="currentStreak">0</span> days</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="text-xs uppercase tracking-wider opacity-60">Longest Streak</div>
+                                <div class="text-2xl font-bold text-amber-400"><span id="longestStreak">0</span> days</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle & Right - Main Content -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Top Stats -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="glassmorphism rounded-2xl p-4 space-y-1 stat-animate">
+                            <div class="text-xs uppercase tracking-wider opacity-60">Study Hours</div>
+                            <div class="text-2xl font-bold text-indigo-400"><span id="totalHours">0</span>h</div>
+                        </div>
+                        <div class="glassmorphism rounded-2xl p-4 space-y-1 stat-animate" style="animation-delay: 0.1s">
+                            <div class="text-xs uppercase tracking-wider opacity-60">Topics</div>
+                            <div class="text-2xl font-bold text-purple-400"><span id="totalTopics">0</span></div>
+                        </div>
+                        <div class="glassmorphism rounded-2xl p-4 space-y-1 stat-animate" style="animation-delay: 0.2s">
+                            <div class="text-xs uppercase tracking-wider opacity-60">Tasks Done</div>
+                            <div class="text-2xl font-bold text-emerald-400"><span id="totalTasks">0</span></div>
+                        </div>
+                        <div class="glassmorphism rounded-2xl p-4 space-y-1 stat-animate" style="animation-delay: 0.3s">
+                            <div class="text-xs uppercase tracking-wider opacity-60">Productivity</div>
+                            <div class="text-2xl font-bold text-pink-400"><span id="avgProductivity">0</span>%</div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="tabs-container flex gap-2 border-b border-white/10 overflow-x-auto">
+                        <button class="tab-btn active" data-tab="entry-form">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            New Entry
+                        </button>
+                        <button class="tab-btn" data-tab="daily-view">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            Daily View
+                        </button>
+                        <button class="tab-btn" data-tab="todos">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            To-Do List
+                        </button>
+                        <button class="tab-btn" data-tab="analytics">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Analytics
+                        </button>
+                        <button class="tab-btn" data-tab="timer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Timer
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <!-- Entry Form Tab -->
+                    <div class="tab-content active" data-tab="entry-form">
+                        <div class="glassmorphism rounded-2xl p-6 space-y-6">
+                            <form id="entryForm" class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Date</label>
+                                        <input type="date" id="entryDate" class="input-field w-full" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Subject</label>
+                                        <input type="text" id="entrySubject" class="input-field w-full" placeholder="e.g., JavaScript, Python, Design" required>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Topics Learned</label>
+                                    <textarea id="entryTopics" class="input-field w-full" rows="2" placeholder="e.g., Closures, Async/Await, Error Handling" required></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Study Hours</label>
+                                        <input type="number" id="entryHours" class="input-field w-full" step="0.5" min="0" max="24" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Tasks Completed</label>
+                                        <input type="number" id="entryTasks" class="input-field w-full" min="0" required>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Notes & Reflections</label>
+                                    <textarea id="entryNotes" class="input-field w-full" rows="3" placeholder="What did you learn? What was challenging?"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Mood</label>
+                                        <select id="entryMood" class="input-field w-full">
+                                            <option value="">Select mood...</option>
+                                            <option value="Excellent">😄 Excellent</option>
+                                            <option value="Good">🙂 Good</option>
+                                            <option value="Average">😐 Average</option>
+                                            <option value="Poor">😔 Poor</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Productivity Rating</label>
+                                        <div class="flex gap-2">
+                                            <input type="range" id="entryProductivity" class="w-full" min="1" max="10" value="5">
+                                            <span id="productivityValue" class="font-bold text-lg w-8 text-right">5</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-3 pt-4 border-t border-white/10">
+                                    <button type="submit" id="saveBtn" class="btn-primary flex-1">Save Entry</button>
+                                    <button type="button" id="updateBtn" class="btn-secondary flex-1 hidden">Update Entry</button>
+                                    <button type="button" id="deleteBtn" class="btn-danger flex-1 hidden">Delete</button>
+                                    <button type="button" id="cancelBtn" class="btn-secondary flex-1 hidden">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Daily View Tab -->
+                    <div class="tab-content hidden" data-tab="daily-view">
+                        <div class="glassmorphism rounded-2xl p-6">
+                            <div id="dailyViewContent" class="space-y-6">
+                                <div class="text-center text-gray-400 py-12">
+                                    <svg class="w-12 h-12 mx-auto mb-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path>
+                                    </svg>
+                                    <p>Click a date on the calendar to view details</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- To-Do List Tab -->
+                    <div class="tab-content hidden" data-tab="todos">
+                        <div class="glassmorphism rounded-2xl p-6 space-y-4">
+                            <div class="flex gap-2">
+                                <input type="text" id="todoInput" class="input-field flex-1" placeholder="Add a new task...">
+                                <button id="addTodoBtn" class="btn-primary px-4">Add</button>
+                            </div>
+
+                            <div class="flex gap-2 mb-4">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="pending">Pending</button>
+                                <button class="filter-btn" data-filter="completed">Completed</button>
+                            </div>
+
+                            <div id="todoList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Tab -->
+                    <div class="tab-content hidden" data-tab="analytics">
+                        <div class="space-y-6">
+                            <div class="glassmorphism rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Weekly Study Hours</h3>
+                                <canvas id="weeklyChart" style="max-height: 300px;"></canvas>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="glassmorphism rounded-2xl p-6">
+                                    <h3 class="text-lg font-semibold mb-4">Subject Distribution</h3>
+                                    <canvas id="subjectChart" style="max-height: 250px;"></canvas>
+                                </div>
+
+                                <div class="glassmorphism rounded-2xl p-6">
+                                    <h3 class="text-lg font-semibold mb-4">Mood Distribution</h3>
+                                    <canvas id="moodChart" style="max-height: 250px;"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="glassmorphism rounded-2xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Productivity Trend</h3>
+                                <canvas id="productivityChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Tab -->
+                    <div class="tab-content hidden" data-tab="timer">
+                        <div class="glassmorphism rounded-2xl p-6 timer-container">
+                            <div class="flex gap-4 mb-4">
+                                <button class="timer-mode-btn active" data-mode="pomodoro">Focus</button>
+                                <button class="timer-mode-btn" data-mode="shortBreak">Short Break</button>
+                                <button class="timer-mode-btn" data-mode="longBreak">Long Break</button>
+                            </div>
+
+                            <div class="flex gap-4 mb-8 justify-center text-sm opacity-80 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <label>Focus (m):</label>
+                                    <input type="number" id="customPomodoro" class="w-16 px-2 py-1 bg-white/5 border border-white/10 rounded text-center outline-none focus:border-white transition-colors" value="25" min="1" max="90">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label>Short Break (m):</label>
+                                    <input type="number" id="customShortBreak" class="w-16 px-2 py-1 bg-white/5 border border-white/10 rounded text-center outline-none focus:border-white transition-colors" value="5" min="1" max="30">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label>Long Break (m):</label>
+                                    <input type="number" id="customLongBreak" class="w-16 px-2 py-1 bg-white/5 border border-white/10 rounded text-center outline-none focus:border-white transition-colors" value="15" min="1" max="60">
+                                </div>
+                            </div>
+                            
+                            <div class="timer-circle" id="timerCircle" style="--progress: 100%;">
+                                <div class="timer-display" id="timerDisplay">25:00</div>
+                            </div>
+
+                            <div class="flex gap-4 mt-4">
+                                <button id="timerToggleBtn" class="btn-primary w-32">Start</button>
+                                <button id="timerResetBtn" class="btn-secondary w-32">Reset</button>
+                            </div>
+                            
+                            <div class="mt-8 text-center text-sm text-gray-400">
+                                <p>Completed sessions will automatically log time to your new entry.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal hidden">
+            <div class="modal-content max-w-md">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Settings</h2>
+                    <button class="close-modal" data-modal="settingsModal">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Export/Import -->
+                    <div class="space-y-3 pb-6 border-b border-white/10">
+                        <h3 class="font-semibold flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Backup
+                        </h3>
+                        <button id="exportBtn" class="btn-primary w-full text-sm">Export Data</button>
+                        <button id="importBtn" class="btn-secondary w-full text-sm">Import Data</button>
+                        <input type="file" id="importFile" class="hidden" accept=".json">
+                    </div>
+
+                    <!-- Search & Filter -->
+                    <div class="space-y-3 pb-6 border-b border-white/10">
+                        <h3 class="font-semibold flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            Search & Filter
+                        </h3>
+                        <input type="text" id="searchInput" class="input-field w-full" placeholder="Search by subject or topic...">
+                        <select id="moodFilter" class="input-field w-full">
+                            <option value="">All moods</option>
+                            <option value="Excellent">Excellent</option>
+                            <option value="Good">Good</option>
+                            <option value="Average">Average</option>
+                            <option value="Poor">Poor</option>
+                        </select>
+                        <div class="flex gap-2">
+                            <input type="number" id="minProductivity" class="input-field flex-1" placeholder="Min productivity" min="1" max="10">
+                            <input type="number" id="maxProductivity" class="input-field flex-1" placeholder="Max productivity" min="1" max="10">
+                        </div>
+                        <button id="applyFilters" class="btn-primary w-full text-sm">Apply Filters</button>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="space-y-3 pt-6 border-t border-red-500/20">
+                        <h3 class="font-semibold text-red-400 flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v2m0 0v2m0-2l3-3m-3 3l-3-3m3 3v2"></path>
+                            </svg>
+                            Danger Zone
+                        </h3>
+                        <button id="clearAllBtn" class="btn-danger w-full text-sm">Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
